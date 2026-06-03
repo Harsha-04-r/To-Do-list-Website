@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>To Do List</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+    <main class="flex-grow-1">
+        <nav class="navbar navbar-dark bg-dark mb-4">
+            <div class="container">
+                <span class="navbar-brand">
+                    <h1>to-dooo</h1>
+                </span>
+            </div>
+        </nav>
+
+        <div class="container mt-4">
+            <!-- TASK FORM -->
+            <div class="card p-4 mb-4">
+                <form method="POST" action="/add">
+
+                    <div class="mb-2">
+                        <input class="form-control form-control-lg" type="text" name="title" placeholder="Task title"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+                        <select class="form-select form-select-lg" name="priority">
+                            <option value="low">Low</option>
+                            <option value="medium">Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <select class="form-select form-select-lg" name="category">
+                            <option value="study">Study</option>
+                            <option value="work">Work</option>
+                            <option value="personal">Personal</option>
+                            <option value="relationship">Relationship</option>
+                            <option value="chores">Chores</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <input class="form-select form-select-lg" type="date" name="due_date" value="{{ today }}">
+                    </div>
+
+                    <div class="text-end mb-2">
+                        <button class="btn text-white" style="background-color: #4BB8FA">Add Task</button>
+                    </div>
+
+                </form>
+            </div>
+            <br>
+            <hr>
+
+            <!-- SORT AND FILTER ---->
+            <h1>Tasks</h1>
+            <br>
+            <div class="d-flex gap-3 align-items-center mb-3">
+                <select class="form-select"
+                        onchange="window.location.href='/?sort=' + this.value + '&category={{ category }}'">
+                    <option value="date" {% if sort=="date" %}selected{% endif %}> Date</option>
+                    <option value="priority" {% if sort=="priority" %}selected{% endif %}> Priority</option>
+                    <option value="category" {% if sort=="category" %}selected{% endif %}> Category </option>
+                </select>
+
+                <!-- CATEGORY FILTER -->
+                <select class="form-select"
+                        onchange="window.location.href='/?category=' + this.value + '&sort={{ sort }}'">
+                    <option value="all" {% if category=="all" %}selected{% endif %}> All </option>
+                    <option value="study" {% if category=="study" %}selected{% endif %}> Study</option>
+                    <option value="work" {% if category=="work" %}selected{% endif %}> Work </option>
+                    <option value="personal" {% if category=="personal" %}selected{% endif %}> Personal </option>
+                    <option value="relationship" {% if category=="relationship" %}selected{% endif %}> Relationship</option>
+                    <option value="chores" {% if category=="chores" %}selected{% endif %}> Chores</option>
+                </select>
+
+            </div>
+
+            <!-- TASK LIST -->
+            {% for task in tasks %}
+            <div class="card mb-2 p-4">
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <!-- Priority badge + Task title -->
+                    <h5 class="mb-0" style="text-decoration: {{ 'line-through' if task.completed else 'none' }}">
+                        <span class="badge {{ 'bg-danger' if task.priority == 'high' else 'bg-warning' if task.priority == 'medium' else 'bg-success' }}">
+                            {{ task.priority }}
+                        </span>
+                        {{ task.title }}
+                    </h5>
+
+                    <!-- Date + Category + Action buttons -->
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted small">
+                            {{ task.due_date.strftime('%d/%m/%Y') if task.due_date else '' }}
+                        </span>
+                        <span class="badge bg-secondary">{{ task.category }}</span>
+
+                        {% if not task.completed %}
+                        <form method="POST" action="/complete/{{ task.id }}">
+                            <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent">
+                                <img width="25" height="25" src="static/svg/task-complete-svgrepo-com.svg"
+                                     alt="Complete Task">
+                            </button>
+                        </form>
+                        {% else %}
+                        <form method="POST" action="/incomplete/{{ task.id }}">
+                            <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent">
+                                <img width="25" height="25"
+                                     src="static/svg/incomplete-hand-drawn-symbol-svgrepo-com.svg"
+                                     alt="Incomplete Task">
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        <form method="POST" action="/delete/{{ task.id }}">
+                            <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent">
+                                <img width="25" height="25" src="static/svg/delete-2-svgrepo-com.svg" alt="Delete Task">
+                            </button>
+                        </form>
+                        <form method="GET" action="/edit/{{ task.id }}">
+                            <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent">
+                                <img width="25" height="25" src="static/svg/edit-1-svgrepo-com.svg" alt="Edit Task">
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+    <footer class="py-5">
+    <p class="text-center text-body-secondary border-top pb-3 mb-3 py-3"> By Harsha</p>
+    </footer>
+</body>
+</html>
